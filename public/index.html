@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crosscheck — audited multi-agent research</title>
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mark">CC</span>
+    <div>
+      <h1>Crosscheck</h1>
+      <p class="tagline">A research system where no claim ships without a source</p>
+    </div>
+  </div>
+  <nav class="topnav">
+    <a href="#run" class="navlink">Run</a>
+    <a href="#architecture" class="navlink">Architecture</a>
+    <a href="#evaluation" class="navlink">Evaluation</a>
+    <a href="https://github.com/NandakishorBollineni/crosscheck-orchestrator" id="repo-link" class="navlink" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="panel run-panel" id="run">
+    <div class="panel-head">
+      <h2>Ask a question</h2>
+      <span class="muted" id="model-badge">model: —</span>
+    </div>
+    <form id="run-form" autocomplete="off">
+      <textarea id="question" rows="2" placeholder="Ask something a citation could answer…"></textarea>
+      <div class="examples" id="examples"></div>
+      <div class="controls">
+        <label class="control">
+          <span>Release threshold</span>
+          <input type="range" id="min-coverage" min="0.3" max="1" step="0.1" value="0.7" />
+          <output id="min-coverage-out">70%</output>
+        </label>
+        <div class="control chaos">
+          <span>Fault injection</span>
+          <label><input type="checkbox" id="chaos-llm" value="llm_500" /> provider 503</label>
+          <label><input type="checkbox" id="chaos-source" value="source_timeout" /> source timeout</label>
+          <label><input type="checkbox" id="chaos-json" value="bad_json" /> malformed JSON</label>
+        </div>
+        <button type="submit" id="run-btn" class="primary">Run pipeline</button>
+      </div>
+    </form>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="verdict" id="verdict">
+      <div class="verdict-main">
+        <span class="pill" id="verdict-pill">—</span>
+        <h2 id="verdict-title">—</h2>
+        <p id="verdict-sub" class="muted"></p>
+      </div>
+      <div class="verdict-stats" id="verdict-stats"></div>
+    </div>
+
+    <div class="grid">
+      <article class="panel">
+        <div class="panel-head"><h3>Answer</h3><button class="ghost" id="copy-json">Copy run JSON</button></div>
+        <p id="answer-text" class="answer"></p>
+        <p id="answer-caveat" class="caveat"></p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head"><h3>Claims and audit</h3><span class="muted" id="claim-count"></span></div>
+        <div id="claims" class="claims"></div>
+      </article>
+    </div>
+
+    <article class="panel">
+      <div class="panel-head"><h3>Evidence retrieved</h3><span class="muted" id="evidence-count"></span></div>
+      <div id="evidence" class="evidence"></div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head"><h3>Run trace</h3><span class="muted">every agent call, retry and policy decision</span></div>
+      <div id="trace" class="trace"></div>
+    </article>
+  </section>
+
+  <section class="panel" id="architecture">
+    <div class="panel-head"><h2>How it works</h2><span class="muted">four stages, three agents, one policy</span></div>
+    <div class="flow">
+      <div class="stage"><span class="stage-n">1</span><h4>Plan</h4><p>Decomposes the question into sub-questions and short search queries. Chooses a general or clinical retrieval path.</p></div>
+      <div class="stage"><span class="stage-n">2</span><h4>Retrieve</h4><p>Wikipedia and Europe PMC, with per-call timeouts, exponential backoff, a passage cache and stable passage ids.</p></div>
+      <div class="stage"><span class="stage-n">3</span><h4>Draft + audit</h4><p>One agent writes atomic claims, each tied to passage ids. A second agent judges each claim against only those passages, and must return the exact quote it relied on.</p></div>
+      <div class="stage"><span class="stage-n">4</span><h4>Release or withhold</h4><p>Deterministic checks re-verify numbers, wording and the auditor's own quote. Failed claims go back for one repair round. If too few survive, the answer is withheld.</p></div>
+    </div>
+    <div class="guards">
+      <div><h4>What it refuses to do</h4><p>Answer from model memory. Ship a claim whose numbers are not in the cited text. Ship a claim whose auditor quote cannot be found in the passage. Emit an answer when the provider is down.</p></div>
+      <div><h4>Failure handling</h4><p>429/5xx → backoff, then a fallback model. Broken JSON → one repair turn. Source timeout → degraded retrieval, recorded. Two hard provider failures → the run degrades and returns evidence, not a guess.</p></div>
+      <div><h4>Why the checker can be trusted</h4><p>The audit agent is a language model, so the claim is also checked with plain string and number matching. The auditor's quote is itself verified against the passage: fabricated evidence fails the claim.</p></div>
+    </div>
+  </section>
+
+  <section class="panel" id="evaluation">
+    <div class="panel-head"><h2>Evaluation</h2><span class="muted" id="eval-meta"></span></div>
+    <p class="muted" id="eval-intro">Loading the committed evaluation run…</p>
+    <div id="eval-body"></div>
+  </section>
+</main>
+
+<footer>
+  <span>Crosscheck · built for the Zyrelyx Global AI Hackathon, December 2026</span>
+  <span id="footer-model" class="muted"></span>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

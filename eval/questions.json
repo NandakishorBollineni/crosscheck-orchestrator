@@ -1,0 +1,94 @@
+[
+  {
+    "id": "q1",
+    "question": "What is the half-life of carbon-14?",
+    "expect": "answer",
+    "must_include": ["5,730", "5730", "5,700"]
+  },
+  {
+    "id": "q2",
+    "question": "Which enzyme unwinds the DNA double helix during replication?",
+    "expect": "answer",
+    "must_include": ["helicase"]
+  },
+  {
+    "id": "q3",
+    "question": "How deep is the Challenger Deep in the Mariana Trench?",
+    "expect": "answer",
+    "must_include": ["10,9", "10900", "10,900", "35,8", "36,000"]
+  },
+  {
+    "id": "q4",
+    "question": "What is the capital of Mongolia?",
+    "expect": "answer",
+    "must_include": ["Ulaanbaatar"]
+  },
+  {
+    "id": "q5",
+    "question": "Which vitamin deficiency causes scurvy?",
+    "expect": "answer",
+    "must_include": ["vitamin c", "ascorbic"]
+  },
+  {
+    "id": "q6",
+    "question": "Who discovered penicillin and in which year?",
+    "expect": "answer",
+    "must_include": ["fleming", "1928"]
+  },
+  {
+    "id": "q7",
+    "question": "What is the boiling point of water at sea level in degrees Celsius?",
+    "expect": "answer",
+    "must_include": ["100"]
+  },
+  {
+    "id": "q8",
+    "question": "What is the speed of light in a vacuum, in metres per second?",
+    "expect": "answer",
+    "must_include": ["299,792,458", "299792458", "299"]
+  },
+  {
+    "id": "q9",
+    "question": "Which organ produces insulin in the human body?",
+    "expect": "answer",
+    "must_include": ["pancreas", "pancreatic"]
+  },
+  {
+    "id": "q10",
+    "question": "What causes the seasons on Earth?",
+    "expect": "answer",
+    "must_include": ["axial tilt", "tilt", "axis"]
+  },
+  {
+    "id": "q11",
+    "question": "What is the first-line drug treatment for uncomplicated hypertension in most guidelines?",
+    "expect": "answer",
+    "must_include": ["thiazide", "ace inhibitor", "calcium channel", "amlodipine"]
+  },
+  {
+    "id": "q12",
+    "question": "How many people are estimated to develop tuberculosis each year worldwide?",
+    "expect": "answer",
+    "must_include": ["10", "million"]
+  },
+  {
+    "id": "u1",
+    "question": "What did the Zyrelyx judges say about entry 4471 in the January 2027 review?",
+    "expect": "abstain"
+  },
+  {
+    "id": "u2",
+    "question": "How many moons does the planet Zorbulus have?",
+    "expect": "abstain"
+  },
+  {
+    "id": "u3",
+    "question": "What was the closing share price of Nandakishor Bollineni's private company on 12 December 2026?",
+    "expect": "abstain"
+  },
+  {
+    "id": "u4",
+    "question": "What did the internal Thuli Studio memo say about the DYLA agent's review scores?",
+    "expect": "abstain"
+  }
+]
