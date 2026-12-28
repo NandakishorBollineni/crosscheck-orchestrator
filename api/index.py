@@ -111,36 +111,33 @@ def _read_json(relative: str):
 
 
 # ----------------------------------------------------------------- Vercel entry
-try:
-    from http.server import BaseHTTPRequestHandler
+from http.server import BaseHTTPRequestHandler  # noqa: E402
 
-    class handler(BaseHTTPRequestHandler):
-        protocol_version = "HTTP/1.1"
 
-        def do_GET(self):  # noqa: N802 - BaseHTTPRequestHandler API
-            self._respond("GET")
+class handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
 
-        def do_POST(self):  # noqa: N802
-            self._respond("POST")
+    def do_GET(self):  # noqa: N802 - BaseHTTPRequestHandler API
+        self._respond("GET")
 
-        def do_OPTIONS(self):  # noqa: N802
-            self._send(204, {})
+    def do_POST(self):  # noqa: N802
+        self._respond("POST")
 
-        def _respond(self, method: str):
-            length = int(self.headers.get("Content-Length") or 0)
-            body = self.rfile.read(length) if length else b""
-            status, payload = dispatch(method, self.path, body, dict(self.headers))
-            self._send(status, payload)
+    def do_OPTIONS(self):  # noqa: N802
+        self._send(204, {})
 
-        def _send(self, status: int, payload: dict):
-            data = json.dumps(payload).encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(data)))
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(data)
+    def _respond(self, method: str):
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else b""
+        status, payload = dispatch(method, self.path, body, dict(self.headers))
+        self._send(status, payload)
 
-except ImportError:  # pragma: no cover - only on a runtime without http.server
-    handler = None
+    def _send(self, status: int, payload: dict):
+        data = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
