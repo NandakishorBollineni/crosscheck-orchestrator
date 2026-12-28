@@ -113,6 +113,11 @@ class LLMClient:
                     return content
                 except LLMError as exc:
                     errors.append(f"{model}: {exc}")
+                    if "requests per day" in str(exc) or "tokens per day" in str(exc):
+                        if trace is not None:
+                            trace.add(step=step, agent="model", kind="fallback", status="warn",
+                                      detail="daily quota exhausted; failing over")
+                        break
                     if trace is not None:
                         trace.add(step=step, agent="model", kind="retry", status="warn",
                                   ms=int((time.time() - started) * 1000),
@@ -194,8 +199,8 @@ def client_from_env(chaos=None) -> LLMClient:
         raise LLMError("GROQ_API_KEY is not set")
     return LLMClient(
         api_key=key,
-        model=os.environ.get("LLM_MODEL", "openai/gpt-oss-120b"),
+        model=os.environ.get("LLM_MODEL", "qwen/qwen3.8-27b"),
         base_url=os.environ.get("LLM_BASE_URL", DEFAULT_BASE_URL),
-        fallback_model=os.environ.get("LLM_FALLBACK_MODEL", "qwen/qwen3.8-27b"),
+        fallback_model=os.environ.get("LLM_FALLBACK_MODEL", "openai/gpt-oss-120b"),
         chaos=chaos,
     )
