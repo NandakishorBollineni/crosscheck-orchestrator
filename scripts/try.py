@@ -4,7 +4,7 @@
 
 import sys
 
-sys.path.insert(0, "/workspace/crosscheck")
+sys.path.insert(0, "/workspace/crosscheck/api")
 
 from crosscheck import Orchestrator, Retriever, client_from_env  # noqa: E402
 

@@ -51,7 +51,7 @@ question
    └─ Supervisor policy ─────────► release answer | withhold answer | degrade
 ```
 
-Full design notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Full design notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Package code lives in `api/crosscheck/` so the Vercel function bundle includes it.
 
 ## Failure handling
 
