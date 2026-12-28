@@ -76,7 +76,24 @@ pipeline and writes `eval/results.json`, which the app serves at `/api/eval`.
 
 Committed results (see `eval/results.json` for the full table):
 
-<!-- EVAL_RESULTS -->
+Committed results (`eval/results.json`, run in four paced batches against the deployed
+pipeline on 28 December 2026):
+
+| Metric | Result |
+| --- | --- |
+| Answerable questions answered with the expected fact | 8 / 12 |
+| Unanswerable questions correctly withheld | 4 / 4 |
+| Claims released that had failed the audit | 0 |
+| Mean run time | 8.4 s |
+| Model calls across 16 runs | 43 |
+
+The four misses are all **false abstentions**, not wrong answers: the audit refused
+answers it could not tie to the retrieved text (a different carbon-14 value than the
+passage stated, a drug-guideline question whose passages did not carry the
+recommendation, a tuberculosis incidence figure that needed a year the passage did not
+pin down). That is the trade this system makes on purpose: it would rather withhold
+than assert something the sources do not support. `eval/results.json` has every row
+with the system's own note on why it decided what it decided.
 
 ## Run it locally
 
