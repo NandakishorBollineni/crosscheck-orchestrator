@@ -108,7 +108,7 @@ class LLMClient:
                     if trace is not None:
                         trace.add(step=step, agent="model", kind="llm", status="ok",
                                   ms=int((time.time() - started) * 1000),
-                                  detail=f"{model} attempt {attempt + 1}",
+                                  detail=f"model call, attempt {attempt + 1}",
                                   tokens=usage.get("total_tokens"))
                     return content
                 except LLMError as exc:
@@ -116,14 +116,14 @@ class LLMClient:
                     if trace is not None:
                         trace.add(step=step, agent="model", kind="retry", status="warn",
                                   ms=int((time.time() - started) * 1000),
-                                  detail=f"{model} attempt {attempt + 1}: {str(exc)[:140]}")
+                                  detail=f"attempt {attempt + 1} failed: {str(exc)[:140]}")
                     if attempt == self.max_retries:
                         break
                     time.sleep(delay)
                     delay *= 2
             if len(models) > 1 and model != models[-1] and trace is not None:
                 trace.add(step=step, agent="model", kind="fallback", status="warn",
-                          detail=f"switching to fallback model {models[-1]}")
+                          detail="switching to the fallback model")
         if len(errors) >= 2:
             raise LLMUnavailable(errors[-1])
         raise LLMError(errors[-1] if errors else "unknown error")
@@ -150,6 +150,12 @@ class LLMClient:
                 payload = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:200]
+            retry_after = exc.headers.get("retry-after") if exc.headers else None
+            if exc.code == 429 and retry_after:
+                try:
+                    time.sleep(min(float(retry_after), 10.0))
+                except (TypeError, ValueError):
+                    pass
             raise LLMError(f"HTTP {exc.code}: {detail}") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise LLMError(f"network: {exc}") from exc

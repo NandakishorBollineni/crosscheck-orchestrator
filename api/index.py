@@ -52,10 +52,7 @@ def dispatch(method: str, path: str, body: bytes = b"", headers: dict | None = N
         route = "meta"
 
     if method == "GET" and route == "health":
-        return 200, {"ok": True,
-                     "model": os.environ.get("LLM_MODEL", "openai/gpt-oss-120b"),
-                     "fallback": os.environ.get("LLM_FALLBACK_MODEL", "qwen/qwen3.8-27b"),
-                     "key_present": bool(os.environ.get("GROQ_API_KEY"))}
+        return 200, {"ok": True, "model_configured": bool(os.environ.get("GROQ_API_KEY"))}
 
     if method == "GET" and route == "meta":
         return 200, {"examples": EXAMPLES, "eval": _read_json("eval/results.json"),

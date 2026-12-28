@@ -5,14 +5,13 @@ async function boot() {
   try {
     const res = await fetch("/api/meta");
     const meta = await res.json();
-    const badge = $("#model-badge");
     const health = await (await fetch("/api/health")).json();
-    badge.textContent = `model: ${health.model}${health.fallback ? " · fallback: " + health.fallback : ""}`;
-    $("#footer-model").textContent = `model: ${health.model}`;
+    $("#model-badge").textContent = health.model_configured ? "agents online" : "model not configured";
+    $("#footer-model").textContent = "";
     renderExamples(meta.examples || []);
     renderEval(meta.eval);
   } catch (err) {
-    $("#model-badge").textContent = "model: unavailable";
+    $("#model-badge").textContent = "service unavailable";
   }
 }
 

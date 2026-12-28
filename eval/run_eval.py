@@ -22,6 +22,7 @@ import datetime
 import json
 import os
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "api"))
@@ -33,6 +34,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--skip", type=int, default=0)
+    parser.add_argument("--pace", type=float, default=0.0,
+                        help="seconds to wait between questions (provider rate limits)")
     parser.add_argument("--out", default=os.path.join(ROOT, "eval", "results.json"))
     args = parser.parse_args()
 
@@ -45,7 +48,9 @@ def main() -> int:
 
     cache: dict = {}
     rows = []
-    for item in questions:
+    for index, item in enumerate(questions):
+        if index and args.pace:
+            time.sleep(args.pace)
         client = client_from_env()
         orchestrator = Orchestrator(client, Retriever(cache=cache))
         result = orchestrator.run(item["question"])
